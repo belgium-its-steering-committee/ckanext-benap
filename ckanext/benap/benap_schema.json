@@ -802,6 +802,7 @@
       "choices_helper": "benap_ontology_helper",
       "benap_helper_ontology": "syntax",
       "form_snippet": "select_with_hidden.html",
+      "sorted_choices": true,
       "help_text": {
         "en": "This describes the base standard that specifies syntactically correct documents. Type for more values.",
         "fr": "Ceci décrit le standard de la base spécifiant les documents syntaxiquement corrects. Ecrire pour plus de valeurs.",
@@ -1066,6 +1067,7 @@
       "choices_helper": "benap_ontology_helper",
       "benap_helper_ontology": "license_type",
       "form_snippet": null,
+      "sorted_choices": true,
       "validators": "scheming_choices benap_is_choice_null benap_license_fields_conditional_validation"
     },
     {
