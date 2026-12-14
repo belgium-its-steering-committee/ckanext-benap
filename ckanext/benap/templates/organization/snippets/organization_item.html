@@ -24,8 +24,9 @@ Example:
       {{ h.benap_organization_name(organization) }}
     </h3>
     {% block description %}
-      {% if organization.description %}
-        <p>{{ h.markdown_extract(organization.description, extract_length=212) }}</p>
+      {% set description_translated = h.benap_lang_text(organization['description_translated']) %}
+      {% if description_translated %}
+        <p>{{ h.markdown_extract(description_translated, extract_length=212) }}</p>
       {% endif %}
     {% endblock %}
     {% block datasets %}
