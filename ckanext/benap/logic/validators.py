@@ -337,3 +337,28 @@ def benap_required_if_public(key, data, errors, context):
     public = data.get(("private",), 'True') == 'False'
     if not value and public:
         raise Invalid(_("This field is required"))
+
+
+def benap_publisher_name_fields_check(key, flattened_data, errors, context):
+    '''
+    The publisher must be identified either by a full name (for an
+    organization or entity), or by a person's first name and surname —
+    not by both, nor by an incomplete person name.
+    '''
+    full_name = flattened_data.get(('publisher_full_name',))
+    first_name = flattened_data.get(('publisher_firstname',))
+    surname = flattened_data.get(('publisher_surname',))
+
+    filled = lambda v: v not in (None, Missing, '') and str(v).strip()
+
+    has_full_name = bool(filled(full_name))
+    has_first_name = bool(filled(first_name))
+    has_surname = bool(filled(surname))
+
+    options = sum([has_full_name, has_first_name and has_surname])
+    if options > 1:
+        raise Invalid(_('Publisher must be identified either by the full name, or by a first name and surname — not by both.'))
+    if options == 0:
+        if has_first_name or has_surname:
+            raise Invalid(_('Publisher person requires both the first name and the surname.'))
+        raise Invalid(_('Provide either the publisher full name, or the first name and surname.'))

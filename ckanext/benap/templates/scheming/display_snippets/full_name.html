@@ -1,5 +1,11 @@
-{% set publisher_name_data = data.get(field.field_name, {}) %}
+{% set full_name = data.get('publisher_full_name', '') %}
 
-{% if publisher_name_data is mapping %}
-    {{ publisher_name_data.get('publisher_firstname', '') }} {{ publisher_name_data.get('publisher_surname', '') }}
+{% if full_name %}
+    {{ full_name }}
+{% else %}
+    {% set publisher_name_data = data.get(field.field_name, {}) %}
+
+    {% if publisher_name_data is mapping %}
+        {{ publisher_name_data.get('publisher_firstname', '') }} {{ publisher_name_data.get('publisher_surname', '') }}
+    {% endif %}
 {% endif %}
