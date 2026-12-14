@@ -38,11 +38,7 @@ this.ckan.module('benap-select-autocomplete', function($, _) {
 
           return items.sort(({ text: a }, { text: b }) => {
             const aScore = score(a), bScore = score(b);
-            if (aScore === bScore) {
-              return a.localeCompare(b);
-            } else {
-              return bScore - aScore;
-            }
+            return bScore - aScore;
           })
         }
       };
