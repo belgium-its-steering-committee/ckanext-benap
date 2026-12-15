@@ -298,21 +298,19 @@
           "de": "Beschreibt eine Person oder eine Entität innerhalb einer Organisation, die für den Datensatz verantwortlich ist. Geben Sie entweder Vor- und Nachname (für eine Person) oder den vollständigen Namen unten (für eine Organisation oder Entität) an — nicht beides."
       },
       "display_snippet": "full_name.html",
-      "form_snippet": "nested_field.html",
-      "nested_fields": [
-        {
-          "field_name": "publisher_full_name",
-          "form_snippet": "text.html"
-        },
-        {
-            "field_name": "publisher_firstname",
-            "form_snippet": "text.html"
-        },
-        {
-            "field_name": "publisher_surname",
-            "form_snippet": "text.html"
-        }
-      ]
+      "form_snippet": "publisher_name_tabs.html",
+      "label_person": {
+        "en": "Person",
+        "fr": "Personne",
+        "nl": "Persoon",
+        "de": "Person"
+      },
+      "label_entity": {
+        "en": "Entity",
+        "fr": "Entité",
+        "nl": "Entiteit",
+        "de": "Entität"
+      }
     },
     {
       "field_name": "publisher_full_name",

@@ -1,0 +1,32 @@
+{% import 'macros/form.html' as form %}
+{% from 'macros/string_utils.html' import render_string_with_links %}
+
+{%- set schema_fields = c.scheming_fields if c.scheming_fields else h.scheming_get_dataset_schema('dataset').dataset_fields -%}
+{%- set fullname_field = schema_fields | selectattr('field_name', 'equalto', 'publisher_full_name') | first -%}
+{%- set firstname_field = schema_fields | selectattr('field_name', 'equalto', 'publisher_firstname') | first -%}
+{%- set surname_field = schema_fields | selectattr('field_name', 'equalto', 'publisher_surname') | first -%}
+
+<fieldset data-module="publisher-name-tabs" style="border: 1px solid #ccc; padding: 20px; margin-bottom: 40px;">
+    <legend>
+        <label>
+            {{ h.scheming_language_text(field.label) }}</label>
+        {%- snippet 'scheming/form_snippets/help_text.html', field=field -%}
+    </legend>
+    <ul class="nav nav-pills publisher-name-tabs my-3">
+        <li class="nav-item">
+            <a class="nav-link py-1 px-2 fs-5" href="#publisher-name-person">{{ h.scheming_language_text(field.label_person) }}</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link py-1 px-2 fs-5" href="#publisher-name-entity">{{ h.scheming_language_text(field.label_entity) }}</a>
+        </li>
+    </ul>
+    <div class="publisher-name-tab-content">
+        <div id="publisher-name-person" class="publisher-name-tab-pane">
+            {%- snippet 'scheming/form_snippets/text.html', field=firstname_field, data=data, errors=errors -%}
+            {%- snippet 'scheming/form_snippets/text.html', field=surname_field, data=data, errors=errors -%}
+        </div>
+        <div id="publisher-name-entity" class="publisher-name-tab-pane">
+            {%- snippet 'scheming/form_snippets/text.html', field=fullname_field, data=data, errors=errors -%}
+        </div>
+    </div>
+</fieldset>
