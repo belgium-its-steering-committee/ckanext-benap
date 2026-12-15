@@ -8,7 +8,7 @@ from ckan.common import _
 from ckan.logic.validators import Invalid
 from ckanext.scheming.validation import scheming_validator
 import ckan.plugins.toolkit as toolkit
-from ckan.lib.navl.dictization_functions import Missing
+from ckan.lib.navl.dictization_functions import Missing, StopOnError
 from ckanext.benap.helpers import (organisation_names_for_autocomplete, benap_get_organization_field_by_id,
                                    benap_get_organization_field_by_specified_field)
 from ckanext.benap.util.forms import soft_compare_strings
@@ -344,21 +344,36 @@ def benap_publisher_name_fields_check(key, flattened_data, errors, context):
     The publisher must be identified either by a full name (for an
     organization or entity), or by a person's first name and surname —
     not by both, nor by an incomplete person name.
+
+    Runs on each of the three fields in form_to_db validation. When a
+    field is not to be stored (the other option was provided), StopOnError
+    is raised so the field is skipped and never converted into an extra.
     '''
     full_name = flattened_data.get(('publisher_full_name',))
     first_name = flattened_data.get(('publisher_firstname',))
     surname = flattened_data.get(('publisher_surname',))
 
-    filled = lambda v: v not in (None, Missing, '') and str(v).strip()
+    filled = lambda v: v is not None and not isinstance(v, Missing) and str(v).strip()
 
     has_full_name = bool(filled(full_name))
     has_first_name = bool(filled(first_name))
     has_surname = bool(filled(surname))
+    person_complete = has_first_name and has_surname
+    person_present = has_first_name or has_surname
 
-    options = sum([has_full_name, has_first_name and has_surname])
-    if options > 1:
-        raise Invalid(_('Publisher must be identified either by the full name, or by a first name and surname — not by both.'))
-    if options == 0:
-        if has_first_name or has_surname:
+    if key == ('publisher_full_name',):
+        if has_full_name and person_present:
+            raise Invalid(_('Publisher must be identified either by the full name, or by a first name and surname — not by both.'))
+        if has_full_name:
+            return
+        if person_complete:
+            flattened_data.pop(key, None)
+            raise StopOnError
+        if person_present:
             raise Invalid(_('Publisher person requires both the first name and the surname.'))
         raise Invalid(_('Provide either the publisher full name, or the first name and surname.'))
+    if has_full_name and person_present:
+        raise Invalid(_('Publisher must be identified either by the full name, or by a first name and surname — not by both.'))
+    if has_full_name:
+        flattened_data.pop(key, None)
+        raise StopOnError

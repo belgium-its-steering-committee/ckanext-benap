@@ -2,7 +2,7 @@ import ckan.plugins.toolkit as tk
 from ckanext.dcat_be_napits.profiles.euro_mobility_dcat_ap import EuropeanMobilityDCATAPProfile
 from ckanext.benap.constants.mobility_theme_form import MOBILITY_THEME_BROADER_NARROWER_MAPPING
 from ckanext.benap.constants.concept_collections.eu_authority.license_type import LICENSE_TYPE
-from ckanext.dcat.profiles.base import URIRefOrLiteral, CleanedURIRef
+from ckanext.dcat.profiles.base import URIRefOrLiteral, CleanedURIRef, FOAF, DCT
 from ckanext.dcat.utils import resource_uri
 
 BROAD_THEMES = set(broader for (broader, _narrower) in MOBILITY_THEME_BROADER_NARROWER_MAPPING)
@@ -130,6 +130,8 @@ class BenapProfile(EuropeanMobilityDCATAPProfile):
         else:
             dataset_dict['owner_org'] = organizations[0]
 
+        self._parse_publisher_name(dataset_dict, dataset_ref)
+
         dataset_dict['extras'] = [
             entry
             for entry in dataset_dict['extras']
@@ -137,6 +139,35 @@ class BenapProfile(EuropeanMobilityDCATAPProfile):
         ]
 
         return dataset_dict
+
+    def _parse_publisher_name(self, dataset_dict, dataset_ref) -> None:
+        '''
+        Map the dct:publisher agent from the RDF graph onto the schema's
+        publisher name fields: either a foaf:Person (first name + surname),
+        or an entity identified by its foaf:name only. The fields are set on
+        the dataset dict so they are stored with the dataset; the
+        organization lookup itself is done in parse_dataset.
+        '''
+        publisher_ref = self.g.value(dataset_ref, DCT.publisher)
+        publisher_firstname = (
+            self._object_value(publisher_ref, FOAF.firstName) if publisher_ref else None
+        )
+        publisher_surname = (
+            self._object_value(publisher_ref, FOAF.surname) if publisher_ref else None
+        )
+
+        if publisher_firstname and publisher_surname:
+            dataset_dict['publisher_firstname'] = publisher_firstname
+            dataset_dict['publisher_surname'] = publisher_surname
+        elif publisher_firstname or publisher_surname:
+            raise ValueError("Publisher person requires both the first name and the surname")
+        else:
+            publisher_name_extra = self._get_dict_value(dataset_dict, 'publisher_name')
+            if not publisher_name_extra:
+                raise ValueError("No publisher name given")
+            dataset_dict['publisher_full_name'] = publisher_name_extra
+
+        dataset_dict.pop('publisher_name', None)
 
     def _mobility_theme_lookup(self, mobility_theme) -> tuple[str, str | None]:
         if mobility_theme in NARROW_THEMES:
